@@ -1,11 +1,12 @@
 {
-  "id": "my-module",
-  "name": "My Module",
+  "id": "dev-tools",
+  "name": "Dev Tools",
   "version": "1.0.0",
-  "author": "Your Name",
-  "description": "A short description of your module.",
+  "author": "Keva1z",
+  "description": "Inspect Telegram messages, user profiles and chats through the public API.",
   "entrypoint": "main.py",
   "min_fear_version": "1.0.0",
   "license": "MIT",
-  "keywords": []
+  "repository": "https://github.com/Keva1z/DevTools-FearModule",
+  "keywords": ["developer", "inspect", "telegram", "debug"]
 }
