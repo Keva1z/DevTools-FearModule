@@ -9,6 +9,9 @@ A developer-oriented Telegram inspection module for FearClient. It exposes the p
 | `.inspect` | Reply to a message to dump its complete public API representation. |
 | `.info [user ID \| username]` | Fetch a user's profile. Can also be used as a reply to a user's message. |
 | `.chat [chat ID \| username]` | Fetch a chat, group, or channel. With no argument, inspects the current chat. |
+| `.raw` | Reply to a message to dump its underlying raw Telegram API object. |
+| `.media` | Reply to a media message to dump its media metadata, including file identifiers and attributes where available. |
+| `.resolve [peer]` | Resolve an ID, username, or Telegram link into an input peer. Can also use a reply; defaults to the current chat. |
 
 All commands are self-only and use the authenticated user client.
 
