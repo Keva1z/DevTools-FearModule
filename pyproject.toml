@@ -1,9 +1,9 @@
 [project]
-name = "fear-module-template"
-version = "0.1.0"
-description = "Add your description here"
+name = "devtools-fearmodule"
+version = "1.0.0"
+description = "Developer tools for inspecting Telegram API objects in FearClient"
 readme = "README.md"
-authors = [{ name = "Keva1z", email = "Keva1z@yandex.ru" }]
+authors = [{ name = "Keva1z" }]
 requires-python = ">=3.14"
 dependencies = ["fearmodule"]
 

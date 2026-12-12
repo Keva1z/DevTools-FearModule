@@ -1,18 +1,24 @@
 from fearModule import FearClient, Module
 
-from handlers import example
+from handlers import devtools
 
 
-class Example(Module):
-    name: str = "Example"
+class DevTools(Module):
+    name: str = "Dev Tools"
     version: str = "1.0.0"
-    author: str = "Author"
+    author: str = "Keva1z"
 
     def __init__(self, client: FearClient) -> None:
         super().__init__(client)
 
     def on_load(self) -> None:
-        self.add_commands([example.command])
-
-    def on_unload(self) -> None:
-        pass
+        self.add_commands(
+            [
+                devtools.inspect_command,
+                devtools.info_command,
+                devtools.chat_command,
+                devtools.raw_command,
+                devtools.media_command,
+                devtools.resolve_command,
+            ]
+        )

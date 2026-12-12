@@ -12,8 +12,8 @@ wheels = [
 ]
 
 [[package]]
-name = "fear-module-template"
-version = "0.1.0"
+name = "devtools-fearmodule"
+version = "1.0.0"
 source = { editable = "." }
 dependencies = [
     { name = "fearmodule" },
