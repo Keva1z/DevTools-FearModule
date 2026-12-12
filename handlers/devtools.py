@@ -4,7 +4,7 @@ import html
 from io import BytesIO
 
 from fearModule import Command, Module
-from pyrogram import Client
+from pyrogram import Client, raw, utils
 from pyrogram.enums import ParseMode
 from pyrogram.errors import RPCError
 from pyrogram.types import Message
@@ -63,9 +63,22 @@ async def _send_api_error(
     message: Message,
     error: Exception,
 ) -> None:
+    error_text = str(error)
+    if "PEER_ID_INVALID" in error_text or "PeerIdInvalid" in error_text:
+        error_text = (
+            "Telegram does not know this numeric peer ID yet. Kurigram checks "
+            "the account's local peer cache first, so IDs from users/chats this "
+            "account has encountered should resolve. Otherwise, Telegram needs "
+            "the peer's access_hash. Use "
+            "<code>.resolve &lt;user_id | -100channel_id&gt; &lt;access_hash&gt;</code> "
+            "when you have it."
+        )
+    else:
+        error_text = f"Telegram API error: {html.escape(error_text)}"
+
     await client.send_message(
         chat_id=message.chat.id,
-        text=f"Telegram API error: <code>{html.escape(str(error))}</code>",
+        text=error_text,
         parse_mode=ParseMode.HTML,
         reply_to_message_id=message.id,
     )
@@ -281,7 +294,7 @@ resolve_command = Command.user(
     "resolve",
     "Resolve a Telegram peer into its input peer representation",
     usage=(
-        "[user ID | chat ID | username | t.me link] "
+        "[user ID | chat ID | username | t.me link] [access_hash] "
         "(or reply; defaults to current chat)"
     ),
 )
@@ -293,7 +306,45 @@ async def resolve_handler(client: Client, message: Message) -> None:
     identifier = Command.arg_text(message)
 
     if identifier:
-        peer: int | str = _parse_identifier(identifier.split()[0])
+        parts = identifier.split()
+        if len(parts) > 2:
+            await message.edit_text(
+                "Usage: <code>.resolve [peer] [access_hash]</code>."
+            )
+            return
+
+        peer_value = _parse_identifier(parts[0])
+        if len(parts) == 2:
+            if not isinstance(peer_value, int):
+                await message.edit_text(
+                    "An access hash can only be used with a numeric user or channel ID."
+                )
+                return
+            try:
+                access_hash = int(parts[1])
+                peer_type = utils.get_peer_type(peer_value)
+            except ValueError:
+                await message.edit_text("The peer ID or access hash is invalid.")
+                return
+
+            if peer_type == "user":
+                peer = raw.types.InputPeerUser(
+                    user_id=peer_value,
+                    access_hash=access_hash,
+                )
+            elif peer_type == "channel":
+                peer = raw.types.InputPeerChannel(
+                    channel_id=utils.get_channel_id(peer_value),
+                    access_hash=access_hash,
+                )
+            else:
+                await message.edit_text(
+                    "Access hashes are supported for user IDs and -100 channel IDs, "
+                    "not basic group IDs."
+                )
+                return
+        else:
+            peer = peer_value
     elif message.reply_to_message is not None:
         replied = message.reply_to_message
         if replied.from_user is not None:
@@ -309,14 +360,20 @@ async def resolve_handler(client: Client, message: Message) -> None:
         peer = message.chat.id
 
     try:
-        resolved = await client.resolve_peer(peer)
-        peer_label = str(peer)
+        resolved = (
+            peer
+            if isinstance(peer, (raw.types.InputPeerUser, raw.types.InputPeerChannel))
+            else await client.resolve_peer(peer)
+        )
+        peer_label = str(peer_value) if identifier else str(peer)
         await _send_object(
             client,
             message,
             resolved,
             filename=(
-                f"peer-{abs(peer)}.json"
+                f"peer-{abs(peer_value)}.json"
+                if identifier and isinstance(peer_value, int)
+                else f"peer-{abs(peer)}.json"
                 if isinstance(peer, int)
                 else "resolved-peer.json"
             ),
