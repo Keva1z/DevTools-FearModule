@@ -3,7 +3,7 @@ from __future__ import annotations
 import html
 from io import BytesIO
 
-from fearModule import Command
+from fearModule import Command, Module
 from pyrogram import Client
 from pyrogram.enums import ParseMode
 from pyrogram.errors import RPCError
@@ -80,6 +80,7 @@ inspect_command = Command.user(
 
 @inspect_command.on_message(me_only=True)
 async def inspect_handler(client: Client, message: Message) -> None:
+    client = Module.castUser(client)
     target = message.reply_to_message
     if target is None:
         await message.edit_text("Reply to a message with <code>.inspect</code>.")
@@ -114,6 +115,7 @@ info_command = Command.user(
 
 @info_command.on_message(me_only=True)
 async def info_handler(client: Client, message: Message) -> None:
+    client = Module.castUser(client)
     target_message = message.reply_to_message
     identifier = Command.arg_text(message)
 
@@ -172,6 +174,7 @@ chat_command = Command.user(
 
 @chat_command.on_message(me_only=True)
 async def chat_handler(client: Client, message: Message) -> None:
+    client = Module.castUser(client)
     identifier = Command.arg_text(message)
     peer = _parse_identifier(identifier.split()[0]) if identifier else message.chat.id
 
