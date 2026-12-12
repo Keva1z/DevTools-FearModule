@@ -200,3 +200,117 @@ async def chat_handler(client: Client, message: Message) -> None:
         )
     except RPCError as error:
         await _send_api_error(client, message, error)
+
+
+raw_command = Command.user(
+    "raw",
+    "Dump the underlying raw Telegram object of a replied message",
+    usage="(reply to a message)",
+)
+
+
+@raw_command.on_message(me_only=True)
+async def raw_handler(client: Client, message: Message) -> None:
+    client = Module.castUser(client)
+    target = message.reply_to_message
+    if target is None:
+        await message.edit_text("Reply to a message with <code>.raw</code>.")
+        return
+
+    raw = target.raw
+    if raw is None:
+        await message.edit_text("The raw Telegram object is not available.")
+        return
+
+    try:
+        await _send_object(
+            client,
+            message,
+            raw,
+            filename=f"raw-message-{target.id}.json",
+            title=f"Raw Telegram message {target.id}",
+        )
+    except RPCError as error:
+        await _send_api_error(client, message, error)
+
+
+media_command = Command.user(
+    "media",
+    "Dump the media metadata of a replied message",
+    usage="(reply to a media message)",
+)
+
+
+@media_command.on_message(me_only=True)
+async def media_handler(client: Client, message: Message) -> None:
+    client = Module.castUser(client)
+    target = message.reply_to_message
+    if target is None:
+        await message.edit_text("Reply to a media message with <code>.media</code>.")
+        return
+
+    media_type = target.media
+    if media_type is None:
+        await message.edit_text("The replied message does not contain media.")
+        return
+
+    media_name = media_type.value
+    media_object = getattr(target, media_name, None)
+    if media_object is None:
+        await message.edit_text(
+            f"No parsed <code>{html.escape(media_name)}</code> metadata is available."
+        )
+        return
+
+    try:
+        await _send_object(
+            client,
+            message,
+            media_object,
+            filename=f"{media_name}-{target.id}.json",
+            title=f"{media_name.replace('_', ' ').title()} metadata for message {target.id}",
+        )
+    except RPCError as error:
+        await _send_api_error(client, message, error)
+
+
+resolve_command = Command.user(
+    "resolve",
+    "Resolve a Telegram peer into its input peer representation",
+    usage="[user ID | chat ID | username | t.me link] (or reply; defaults to current chat)",
+)
+
+
+@resolve_command.on_message(me_only=True)
+async def resolve_handler(client: Client, message: Message) -> None:
+    client = Module.castUser(client)
+    identifier = Command.arg_text(message)
+
+    if identifier:
+        peer: int | str = _parse_identifier(identifier.split()[0])
+    elif message.reply_to_message is not None:
+        replied = message.reply_to_message
+        if replied.from_user is not None:
+            peer = replied.from_user.id
+        elif replied.sender_chat is not None:
+            peer = replied.sender_chat.id
+        elif replied.chat is not None:
+            peer = replied.chat.id
+        else:
+            await message.edit_text("The replied message has no resolvable peer.")
+            return
+    else:
+        peer = message.chat.id
+
+    try:
+        resolved = await client.resolve_peer(peer)
+        peer_label = str(peer)
+        await _send_object(
+            client,
+            message,
+            resolved,
+            filename=f"peer-{peer_label.lstrip('-')}.json",
+            title=f"Resolved peer: {peer_label}",
+        )
+    except (RPCError, ValueError) as error:
+        await _send_api_error(client, message, error)
