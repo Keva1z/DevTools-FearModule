@@ -124,7 +124,9 @@ async def info_handler(client: Client, message: Message) -> None:
             if target_message.from_user is not None:
                 target = await client.get_users(target_message.from_user.id)
                 if target is None:
-                    await message.edit_text("Telegram did not return this user profile.")
+                    await message.edit_text(
+                        "Telegram did not return this user profile."
+                    )
                     return
                 target_name = (
                     f"@{target.username}" if target.username else str(target.id)
@@ -132,6 +134,9 @@ async def info_handler(client: Client, message: Message) -> None:
                 filename = f"user-{target.id}.json"
             elif target_message.sender_chat is not None:
                 target = await client.get_chat(target_message.sender_chat.id)
+                if target is None:
+                    await message.edit_text("Telegram did not return this chat.")
+                    return
                 target_name = target.title or str(target.id)
                 filename = f"chat-{target.id}.json"
             else:
@@ -142,7 +147,9 @@ async def info_handler(client: Client, message: Message) -> None:
         elif identifier:
             target = await client.get_users(_parse_identifier(identifier.split()[0]))
             if target is None:
-                await message.edit_text("Telegram did not return this user profile.")
+                await message.edit_text(
+                    "Telegram did not return this user profile."
+                )
                 return
             target_name = (
                 f"@{target.username}" if target.username else str(target.id)
