@@ -309,7 +309,7 @@ async def resolve_handler(client: Client, message: Message) -> None:
             client,
             message,
             resolved,
-            filename=f"peer-{peer_label.lstrip('-')}.json",
+            filename=(f"peer-{abs(peer)}.json" if isinstance(peer, int) else "resolved-peer.json"),
             title=f"Resolved peer: {peer_label}",
         )
     except (RPCError, ValueError) as error:
