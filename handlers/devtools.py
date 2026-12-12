@@ -280,7 +280,10 @@ async def media_handler(client: Client, message: Message) -> None:
 resolve_command = Command.user(
     "resolve",
     "Resolve a Telegram peer into its input peer representation",
-    usage="[user ID | chat ID | username | t.me link] (or reply; defaults to current chat)",
+    usage=(
+        "[user ID | chat ID | username | t.me link] "
+        "(or reply; defaults to current chat)"
+    ),
 )
 
 
