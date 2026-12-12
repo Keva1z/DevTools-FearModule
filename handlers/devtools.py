@@ -268,7 +268,10 @@ async def media_handler(client: Client, message: Message) -> None:
             message,
             media_object,
             filename=f"{media_name}-{target.id}.json",
-            title=f"{media_name.replace('_', ' ').title()} metadata for message {target.id}",
+            title=(
+                f"{media_name.replace('_', ' ').title()} "
+                f"metadata for message {target.id}"
+            ),
         )
     except RPCError as error:
         await _send_api_error(client, message, error)
@@ -309,7 +312,11 @@ async def resolve_handler(client: Client, message: Message) -> None:
             client,
             message,
             resolved,
-            filename=(f"peer-{abs(peer)}.json" if isinstance(peer, int) else "resolved-peer.json"),
+            filename=(
+                f"peer-{abs(peer)}.json"
+                if isinstance(peer, int)
+                else "resolved-peer.json"
+            ),
             title=f"Resolved peer: {peer_label}",
         )
     except (RPCError, ValueError) as error:
