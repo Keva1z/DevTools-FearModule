@@ -13,6 +13,12 @@ from pyrogram.types import Message
 _MAX_MESSAGE_LENGTH = 3_500
 
 
+class _NamedBytesIO(BytesIO):
+    def __init__(self, content: bytes, name: str) -> None:
+        super().__init__(content)
+        self.name = name
+
+
 def _parse_identifier(value: str) -> int | str:
     value = value.strip()
     try:
@@ -42,8 +48,7 @@ async def _send_object(
         )
         return
 
-    document = BytesIO(payload.encode("utf-8"))
-    document.name = filename
+    document = _NamedBytesIO(payload.encode("utf-8"), filename)
     await client.send_document(
         chat_id=chat_id,
         document=document,
@@ -85,8 +90,16 @@ async def inspect_handler(client: Client, message: Message) -> None:
             client,
             message,
             target,
-            filename=f"message-{target.chat.id}-{target.id}.json",
-            title=f"Message {target.id} in chat {target.chat.id}",
+            filename=(
+                f"message-{target.chat.id}-{target.id}.json"
+                if target.chat is not None
+                else f"message-{target.id}.json"
+            ),
+            title=(
+                f"Message {target.id} in chat {target.chat.id}"
+                if target.chat is not None
+                else f"Message {target.id}"
+            ),
         )
     except RPCError as error:
         await _send_api_error(client, message, error)
