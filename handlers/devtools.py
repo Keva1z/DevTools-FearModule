@@ -177,6 +177,9 @@ async def chat_handler(client: Client, message: Message) -> None:
 
     try:
         target = await client.get_chat(peer)
+        if target is None:
+            await message.edit_text("Telegram did not return this chat.")
+            return
         title = target.title or target.first_name or str(target.id)
         await _send_object(
             client,
