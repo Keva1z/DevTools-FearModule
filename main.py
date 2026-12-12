@@ -17,5 +17,8 @@ class DevTools(Module):
                 devtools.inspect_command,
                 devtools.info_command,
                 devtools.chat_command,
+                devtools.raw_command,
+                devtools.media_command,
+                devtools.resolve_command,
             ]
         )
