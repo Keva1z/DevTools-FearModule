@@ -13,7 +13,9 @@ A developer-oriented Telegram inspection module for FearClient. It exposes the p
 | `.media` | Reply to a media message to dump its media metadata, including file identifiers and attributes where available. |
 | `.resolve [peer] [access_hash]` | Resolve an ID, username, or Telegram link into an input peer. Can also use a reply; defaults to the current chat. Numeric user/channel IDs can include an access hash. |
 
-All commands are self-only and use the authenticated user client.\n\nNumeric peer IDs are resolved from Kurigram's local peer cache when available. This includes users and chats the account has previously encountered and whose peer data remains stored. Telegram does not allow arbitrary user/channel IDs to be resolved from the ID alone; `.resolve <user_id | -100channel_id> <access_hash>` can be used when the access hash is known. Basic group IDs do not use access hashes.
+All commands are self-only and use the authenticated user client.
+
+Numeric peer IDs are resolved from Kurigram's local peer cache when available. This includes users and chats the account has previously encountered and whose peer data remains stored. Telegram does not allow arbitrary user/channel IDs to be resolved from the ID alone; `.resolve <user_id | -100channel_id> <access_hash>` can be used when the access hash is known. Basic group IDs do not use access hashes.
 
 ## Output
 
