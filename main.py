@@ -1,11 +1,16 @@
+from typing import TYPE_CHECKING
+
 from fearModule import FearClient, Module
 
-from .handlers import devtools
+if TYPE_CHECKING:
+    from handlers import devtools
+
+from .handlers import devtools  # ty: ignore[import-not-found]
 
 
 class DevTools(Module):
     name: str = "Dev Tools"
-    version: str = "1.0.1"
+    version: str = "1.0.2"
     author: str = "Keva1z"
 
     def __init__(self, client: FearClient) -> None:
