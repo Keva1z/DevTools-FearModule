@@ -1,6 +1,6 @@
 [project]
 name = "devtools-fearmodule"
-version = "1.0.0"
+version = "1.0.1"
 description = "Developer tools for inspecting Telegram API objects in FearClient"
 readme = "README.md"
 authors = [{ name = "Keva1z" }]
@@ -8,7 +8,7 @@ requires-python = ">=3.14"
 dependencies = ["fearmodule"]
 
 [tool.uv.sources]
-fearmodule = { git = "https://github.com/Fear-Selfbot/fearModule.git", rev = "v0.6.3" }
+fearmodule = { git = "https://github.com/Fear-Selfbot/fearModule.git", rev = "v0.7.1" }
 
 [project.scripts]
 build = "scripts.build:main"

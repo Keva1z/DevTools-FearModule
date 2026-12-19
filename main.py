@@ -1,11 +1,11 @@
 from fearModule import FearClient, Module
 
-from handlers import devtools
+from .handlers import devtools
 
 
 class DevTools(Module):
     name: str = "Dev Tools"
-    version: str = "1.0.0"
+    version: str = "1.0.1"
     author: str = "Keva1z"
 
     def __init__(self, client: FearClient) -> None:

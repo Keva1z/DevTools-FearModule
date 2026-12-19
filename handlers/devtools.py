@@ -9,7 +9,6 @@ from pyrogram.enums import ParseMode
 from pyrogram.errors import RPCError
 from pyrogram.types import Message
 
-
 _MAX_MESSAGE_LENGTH = 3_500
 
 
@@ -160,13 +159,9 @@ async def info_handler(client: Client, message: Message) -> None:
         elif identifier:
             target = await client.get_users(_parse_identifier(identifier.split()[0]))
             if target is None:
-                await message.edit_text(
-                    "Telegram did not return this user profile."
-                )
+                await message.edit_text("Telegram did not return this user profile.")
                 return
-            target_name = (
-                f"@{target.username}" if target.username else str(target.id)
-            )
+            target_name = f"@{target.username}" if target.username else str(target.id)
             filename = f"user-{target.id}.json"
         else:
             await message.edit_text(
